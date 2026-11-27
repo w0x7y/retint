@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Retint",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Recolor every website with your own palette, font and rounded corners. Follows your system's light and dark mode, and turns off per site from the toolbar.",
   "browser_specific_settings": {
     "gecko": {
