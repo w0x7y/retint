@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retint settings</title>
+<style id="live"></style>
+<style>
+  body {
+    margin: 0 auto; max-width: 860px; padding: 32px 16px 64px;
+    background: var(--rt-background); color: var(--rt-text);
+    font: 15px/1.55 system-ui, sans-serif;
+  }
+  h1 { font-size: 28px; margin: 0; color: var(--rt-heading); }
+  h2 { font-size: 17px; margin: 0 0 12px; color: var(--rt-heading); }
+  .lede { color: var(--rt-muted); margin: 4px 0 0; max-width: 60ch; }
+  header { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+  .actions { display: flex; gap: 8px; }
+  button, input { font: inherit; color: inherit; }
+  button {
+    background: var(--rt-surface); border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-controls); padding: 6px 14px; cursor: pointer;
+  }
+  button:hover { background: var(--rt-selection); }
+  :focus-visible { outline: 2px solid var(--rt-link); outline-offset: 2px; }
+  section { margin-top: 32px; }
+  #status { min-height: 1.55em; margin: 0 0 12px; color: var(--rt-muted); }
+  #status.error { color: var(--rt-heading); font-weight: 600; }
+
+  /* Preview: one pane per scheme, each with its own variables */
+  .preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .pane {
+    background: var(--rt-background); color: var(--rt-text); border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-panels); padding: 16px;
+  }
+  .pane .name { margin: 0 0 8px; color: var(--rt-muted); font-size: 13px; }
+  .pane h3 { margin: 0 0 6px; color: var(--rt-heading); font-size: 20px; }
+  .pane p { margin: 0 0 12px; }
+  .pane a { color: var(--rt-link); }
+  .pane a.visited { color: var(--rt-visited); }
+  .pane code, .pane pre { background: var(--rt-surface); border-radius: var(--rt-radius-code); padding: 1px 5px; }
+  .pane pre { border-radius: var(--rt-radius-panels); padding: 10px 12px; margin: 12px 0 0; }
+  .pane .row { display: flex; gap: 8px; }
+  .pane input { background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-controls); padding: 6px 10px; min-width: 0; flex: 1; }
+  .pane input::placeholder { color: var(--rt-muted); }
+  .pane button.hover { background: var(--rt-selection); }
+
+  /* Fields */
+  .field { display: grid; gap: 4px; max-width: 420px; }
+  .field input { background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-controls); padding: 6px 10px; }
+  .hint { color: var(--rt-muted); font-size: 13px; }
+  .radii { display: flex; flex-wrap: wrap; gap: 16px; }
+  .radii input { width: 6ch; }
+  .colors { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 20px; align-items: center; max-width: 560px; }
+  .colors .head { color: var(--rt-muted); font-size: 13px; }
+  .swatch { display: flex; align-items: center; gap: 8px; }
+  .swatch input { width: 40px; height: 30px; padding: 0; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-controls); background: none; cursor: pointer; }
+  .swatch output { font-family: ui-monospace, monospace; font-size: 13px; color: var(--rt-muted); min-width: 7ch; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Retint</h1>
+    <p class="lede">Your colors, font and corners for every website. Changes save as you make them; reload a tab to see them there.</p>
+  </div>
+  <div class="actions">
+    <button type="button" id="import">Import</button>
+    <button type="button" id="export">Export</button>
+    <button type="button" id="reset">Reset</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<p id="status" role="status"></p>
+
+<div class="preview" aria-hidden="true" inert>
+  <div class="pane" id="pane-dark"></div>
+  <div class="pane" id="pane-light"></div>
+</div>
+<template id="pane">
+  <p class="name"></p>
+  <h3>A page heading</h3>
+  <p>Body text with a <a href="#">link</a>, a <a href="#" class="visited">visited link</a> and <code>inline code</code>.</p>
+  <div class="row"><input placeholder="Placeholder text"><button type="button">Button</button><button type="button" class="hover">Hovered</button></div>
+  <pre>a code block</pre>
+</template>
+
+<form id="form" autocomplete="off">
+  <section>
+    <h2>Font</h2>
+    <label class="field">
+      <span>Font name</span>
+      <input id="font" placeholder="Keep each site's fonts">
+      <span class="hint">Any font installed on your computer, like Maple Mono NF. Leave it empty to keep each site's own fonts.</span>
+    </label>
+  </section>
+  <section>
+    <h2>Corners</h2>
+    <div class="radii" id="radii"></div>
+  </section>
+  <section>
+    <h2>Colors</h2>
+    <p class="hint">Dark is used when your system is in dark mode, light when it is in light mode.</p>
+    <div class="colors" id="colors">
+      <span class="head">Used for</span><span class="head">Dark</span><span class="head">Light</span>
+    </div>
+  </section>
+</form>
+<script src="theme.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

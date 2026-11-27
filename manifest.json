@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "Retint",
+  "version": "1.2.0",
+  "description": "Recolor every website with your own palette, font and rounded corners. Follows your system's light and dark mode, and turns off per site from the toolbar.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{c326d3cd-4015-4601-ae8f-4e7334cddce2}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage", "<all_urls>"],
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "background": { "scripts": ["theme.js", "background.js"] },
+  "browser_action": { "default_icon": "icon.svg", "default_title": "Retint: on for this site" },
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}

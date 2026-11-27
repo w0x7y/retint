@@ -1,0 +1,34 @@
+/* Applies the --rt-* variables that background.js generates from the config.
+   content.js marks elements that paint their own background with
+   data-rt-bg="page" or "surface"; everything else stays transparent, so
+   layers over images and video never cover them. */
+
+html, body, [data-rt-bg="page"] { background-color: var(--rt-background) !important; }
+[data-rt-bg="surface"],
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select, pre, code, kbd) {
+  background-color: var(--rt-surface) !important;
+}
+[data-rt-bg]:is(button, [role="button"], a):hover { background-color: var(--rt-selection) !important; }
+[data-rt-fade], [data-rt-pseudo-fade~="before"]::before, [data-rt-pseudo-fade~="after"]::after { background-image: none !important; }
+
+/* Text and borders. Media and SVG keep their own colors. */
+*:not(img, video, canvas, picture, svg, svg *, iframe, embed, object) {
+  color: var(--rt-text) !important;
+  border-color: var(--rt-border) !important;
+}
+:is(h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) { color: var(--rt-heading) !important; }
+:is(a, a *) { color: var(--rt-link) !important; }
+a:visited, a:visited * { color: var(--rt-visited) !important; }
+::placeholder { color: var(--rt-muted) !important; }
+mark, ::selection { background-color: var(--rt-selection) !important; color: var(--rt-heading) !important; }
+:focus-visible { outline-color: var(--rt-link) !important; }
+html { scrollbar-color: var(--rt-selection) var(--rt-background) !important; }
+
+/* Shapes */
+:is(button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea, [role="button"]) {
+  border-radius: var(--rt-radius-controls) !important;
+}
+:is(pre, dialog, details, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+  border-radius: var(--rt-radius-panels) !important;
+}
+:not(pre) > code { border-radius: var(--rt-radius-code) !important; }
