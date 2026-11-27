@@ -31,7 +31,7 @@ It's a heuristic, so some sites will still look wrong. Turn Retint off for those
 
 ## Config format
 
-Every key is optional; a missing key keeps its default.
+Every key is optional. On import, a key the file leaves out keeps its current value, so a theme can set colors only and leave your font alone.
 
 ```json
 {

@@ -84,7 +84,15 @@ $("#file").addEventListener("change", async () => {
   if (!file) return;
   let raw;
   try { raw = JSON.parse(await file.text()); } catch { return say(`${file.name} isn't valid JSON`, true); }
-  save(raw, `Imported ${file.name}`);
+  try { validateConfig(raw); } catch (e) { return say(e.message, true); }
+  // keys the file leaves out keep their current values, so a colors-only theme keeps your font
+  const now = readForm();
+  save({
+    ...now, ...raw,
+    radius: { ...now.radius, ...raw.radius },
+    dark: { ...now.dark, ...raw.dark },
+    light: { ...now.light, ...raw.light },
+  }, `Imported ${file.name}`);
 });
 
 $("#export").addEventListener("click", () => {
