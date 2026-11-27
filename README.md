@@ -21,7 +21,7 @@ Retint isn't on the browser stores yet. Until it is, download `retint-<version>.
 
 - **Toolbar button:** turns Retint off or back on for the current site and reloads the tab. An "off" badge shows when it's off.
 - **Settings:** a font, corner sizes, and nine colors each for dark and light mode, with a live preview of both. Open them from the extension's **Options** (Chromium: right-click the toolbar button) or **Preferences** (Firefox: `about:addons` → Retint). Changes save right away and reach open tabs without a reload.
-- **Import and Export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF.
+- **Import and Export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF, and the Rime repo has [a config for every Rime variant](https://github.com/w0x7y/rime/tree/main/general/retint).
 
 ## How it works
 
