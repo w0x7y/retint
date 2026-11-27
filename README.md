@@ -1,6 +1,6 @@
 # Retint
 
-A Firefox extension that recolors every website with your own palette, font and rounded corners. It follows your system's light and dark mode, and one click turns it off for the site you're on.
+An extension that lets you recolor every website and change its properties. It works in Firefox and Chromium-based browsers (Chrome, Edge, Brave, Vivaldi).
 
 ![Wikipedia before (left) and with the Rime preset (right)](screenshots/1-before-after.png)
 
@@ -11,16 +11,16 @@ A Firefox extension that recolors every website with your own palette, font and 
 
 ## Install
 
-Retint isn't on addons.mozilla.org yet. Until it is:
+Retint isn't on the browser stores yet. Until it is, download `retint-<version>.zip` from the [releases](../../releases) or build it yourself (see [Develop](#develop)).
 
-1. Download `retint-<version>.zip` from the [releases](../../releases), or build it yourself (see [Develop](#develop)).
-2. Firefox only installs signed add-ons, so for an unsigned build set `xpinstall.signatures.required` to `false` in `about:config`. This works in Firefox Developer Edition, Nightly and LibreWolf; regular Firefox ignores it.
-3. Open `about:addons`, click the gear menu, choose **Install Add-on From File** and pick the zip.
+**Chromium browsers:** unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+
+**Firefox:** an unsigned build only installs where `xpinstall.signatures.required` can be set to `false` in `about:config` (Firefox Developer Edition, Nightly, LibreWolf). Then open `about:addons`, click the gear menu, choose **Install Add-on From File** and pick the zip.
 
 ## Use it
 
 - **Toolbar button:** turns Retint off or back on for the current site and reloads the tab. An "off" badge shows when it's off.
-- **Settings** (`about:addons` → Retint → Preferences): a font, corner sizes, and nine colors each for dark and light mode, with a live preview of both. Changes save right away and show up in a tab after you reload it.
+- **Settings:** a font, corner sizes, and nine colors each for dark and light mode, with a live preview of both. Open them from the extension's **Options** (Chromium: right-click the toolbar button) or **Preferences** (Firefox: `about:addons` → Retint). Changes save right away and reach open tabs without a reload.
 - **Import and Export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF.
 
 ## How it works
@@ -55,10 +55,12 @@ Every key is optional; a missing key keeps its default.
 node test.mjs      # config, site toggle and background detection
 npx web-ext run    # try it in a fresh Firefox profile
 npx web-ext lint   # the checks addons.mozilla.org runs
-npx web-ext build --ignore-files test.mjs presets screenshots README.md LICENSE .gitignore
+npx web-ext build --ignore-files test.mjs presets screenshots store README.md LICENSE .gitignore
 ```
 
-To load it without installing, open `about:debugging`, choose This Firefox, then Load Temporary Add-on, and pick `manifest.json`.
+The same zip works in both browsers. The linter's one warning, that `background.service_worker` is unsupported, is expected: Chromium runs the service worker and Firefox runs `background.scripts`.
+
+To load it without installing: in Firefox open `about:debugging` → This Firefox → **Load Temporary Add-on** and pick `manifest.json`; in Chromium use **Load unpacked** on the repository folder.
 
 ## License
 

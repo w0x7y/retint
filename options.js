@@ -63,7 +63,7 @@ function fillForm(c) {
 async function save(raw, message) {
   try {
     const config = validateConfig(raw);
-    await browser.storage.local.set({ config });
+    await chrome.storage.local.set({ config });
     fillForm(config);
     say(message);
   } catch (e) {
@@ -101,6 +101,6 @@ $("#reset").addEventListener("click", () => {
   }
 });
 
-browser.storage.local.get("config").then(({ config }) => {
+chrome.storage.local.get("config").then(({ config }) => {
   try { fillForm(validateConfig(config ?? {})); } catch { fillForm(validateConfig({})); }
 });

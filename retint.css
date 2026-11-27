@@ -1,14 +1,15 @@
-/* Applies the --rt-* variables that background.js generates from the config.
+/* Applies the --rt-* variables that content.js sets from the config.
    content.js marks elements that paint their own background with
    data-rt-bg="page" or "surface"; everything else stays transparent, so
-   layers over images and video never cover them. */
+   layers over images and video never cover them.
+   :not(#rt) adds an ID's worth of specificity: page stylesheets load after
+   this one, so a site's own !important background would otherwise win. */
 
-html, body, [data-rt-bg="page"] { background-color: var(--rt-background) !important; }
-[data-rt-bg="surface"],
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select, pre, code, kbd) {
+:is(html, body, [data-rt-bg="page"]):not(#rt) { background-color: var(--rt-background) !important; }
+:is([data-rt-bg="surface"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select, pre, code, kbd):not(#rt) {
   background-color: var(--rt-surface) !important;
 }
-[data-rt-bg]:is(button, [role="button"], a):hover { background-color: var(--rt-selection) !important; }
+[data-rt-bg]:is(button, [role="button"], a):hover:not(#rt) { background-color: var(--rt-selection) !important; }
 [data-rt-fade], [data-rt-pseudo-fade~="before"]::before, [data-rt-pseudo-fade~="after"]::after { background-image: none !important; }
 
 /* Text and borders. Media and SVG keep their own colors. */

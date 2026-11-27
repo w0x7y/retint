@@ -1,29 +1,36 @@
-// node test.mjs: checks config validation and the toolbar toggle with a mocked browser API.
+// node test.mjs: checks config validation, the toolbar toggle (with a mocked
+// chrome.* API) and the background classifier.
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
 const store = {};
-const regs = [];
+const live = new Map(); // registered content scripts by id
 const reloads = [];
-let onClick;
+const on = {};
+const event = (name) => ({ addListener: (f) => (on[name] = f) });
 const ctx = vm.createContext({
   URL,
-  browser: {
+  chrome: {
     storage: {
       local: { get: async (k) => ({ [k]: store[k] }), set: async (o) => Object.assign(store, o) },
-      onChanged: { addListener() {} },
+      onChanged: event("storage"),
     },
-    contentScripts: {
-      register: async (o) => {
-        const r = { o, live: true, unregister: async () => { r.live = false; } };
-        regs.push(r);
-        return r;
+    scripting: {
+      registerContentScripts: async ([s]) => {
+        if (live.has(s.id)) throw new Error(`Duplicate script ID '${s.id}'`);
+        live.set(s.id, s);
       },
+      unregisterContentScripts: async ({ ids }) => {
+        if (!ids.every((id) => live.has(id))) throw new Error("Nonexistent script ID");
+        ids.forEach((id) => live.delete(id));
+      },
+      getRegisteredContentScripts: async ({ ids }) => ids.filter((id) => live.has(id)).map((id) => live.get(id)),
     },
-    browserAction: { onClicked: { addListener: (f) => (onClick = f) }, setBadgeText() {}, setTitle() {}, setBadgeBackgroundColor() {} },
-    tabs: { onUpdated: { addListener() {} }, reload: (id) => reloads.push(id) },
+    runtime: { onInstalled: event("installed"), onStartup: event("startup") },
+    action: { onClicked: event("click"), setBadgeText() {}, setTitle() {}, setBadgeBackgroundColor() {} },
+    tabs: { onUpdated: event("updated"), reload: (id) => reloads.push(id) },
   },
 });
 vm.runInContext(read("theme.js") + read("background.js"), ctx);
@@ -40,17 +47,23 @@ assert.throws(() => validateConfig({ dark: { link: "red; }" } }), /dark\.link/);
 assert.throws(() => validateConfig({ radius: { panels: 99 } }), /radius\.panels/);
 assert.throws(() => validateConfig(null), /JSON object/);
 
-// Toggle: off-list drives excludeMatches, one live registration, ignores non-web tabs
-await new Promise((r) => setTimeout(r, 10));
-assert.equal(regs.at(-1).o.excludeMatches, undefined);
-await onClick({ id: 1, url: "https://www.youtube.com/watch?v=x" });
+// Toggle: install registers once, the off-list drives excludeMatches, non-web tabs are ignored
+await on.installed();
+assert.equal(live.get("retint").excludeMatches, undefined);
+assert.deepEqual([...live.get("retint").js], ["theme.js", "content.js"]);
+await on.startup(); // already registered: must not register twice
+await on.click({ id: 1, url: "https://www.youtube.com/watch?v=x" });
 assert.deepEqual([...store.off], ["www.youtube.com"]);
-assert.deepEqual([...regs.at(-1).o.excludeMatches], ["*://www.youtube.com/*"]);
-assert.equal(regs.filter((r) => r.live).length, 1);
-await onClick({ id: 1, url: "https://www.youtube.com/" });
+assert.deepEqual([...live.get("retint").excludeMatches], ["*://www.youtube.com/*"]);
+await on.click({ id: 1, url: "https://www.youtube.com/" });
 assert.deepEqual([...store.off], []);
-await onClick({ id: 2, url: "about:blank" });
+assert.equal(live.get("retint").excludeMatches, undefined);
+await on.click({ id: 2, url: "about:blank" });
 assert.deepEqual([...reloads], [1, 1]);
+live.clear();
+await on.startup(); // a browser start that lost the registration restores it
+await new Promise((r) => setTimeout(r, 10));
+assert.ok(live.has("retint"));
 
 // Background classification: only opaque, non-brand, non-icon backgrounds get recolored
 vm.runInContext(read("content.js"), ctx);
@@ -71,8 +84,4 @@ assert.equal(isFade("linear-gradient(90deg, rgb(66, 133, 244), rgb(234, 67, 53))
 assert.equal(isFade('url("a.png"), linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))'), false);
 assert.equal(isFade("none"), false);
 
-// A saved config reaches the injected CSS
-store.config = rime;
-await vm.runInContext("register()", ctx);
-assert.match(regs.at(-1).o.css[0].code, /#23272e/);
 console.log("ok");

@@ -80,6 +80,22 @@ const markAll = () => {
 };
 
 if (typeof document !== "undefined") {
+  // The config's variables and font rule; retint.css applies them.
+  // Updates live when the settings page saves.
+  const configStyle = document.createElement("style");
+  const applyConfig = (raw) => {
+    let config;
+    try { config = validateConfig(raw ?? {}); } catch { config = validateConfig({}); }
+    configStyle.textContent = configCss(config);
+  };
+  chrome.storage.local.get("config").then(({ config }) => {
+    applyConfig(config);
+    document.documentElement.append(configStyle);
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.config) applyConfig(changes.config.newValue);
+  });
+
   new MutationObserver((mutations) => {
     const todo = new Set();
     for (const m of mutations) {
