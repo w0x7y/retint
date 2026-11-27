@@ -48,7 +48,6 @@
   /* Fields */
   .field { display: grid; gap: 4px; max-width: 420px; }
   .field input { background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-controls); padding: 6px 10px; }
-  .hint { color: var(--rt-muted); font-size: 13px; }
   .radii { display: flex; flex-wrap: wrap; gap: 16px; }
   .radii input { width: 6ch; }
   .colors { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 20px; align-items: center; max-width: 560px; }
@@ -63,7 +62,7 @@
 <header>
   <div>
     <h1>Retint</h1>
-    <p class="lede">Your colors, font and corners for every website. Changes save as you make them; reload a tab to see them there.</p>
+    <p class="lede">Saves automatically. Reload a tab to apply.</p>
   </div>
   <div class="actions">
     <button type="button" id="import">Import</button>
@@ -80,19 +79,17 @@
 </div>
 <template id="pane">
   <p class="name"></p>
-  <h3>A page heading</h3>
-  <p>Body text with a <a href="#">link</a>, a <a href="#" class="visited">visited link</a> and <code>inline code</code>.</p>
-  <div class="row"><input placeholder="Placeholder text"><button type="button">Button</button><button type="button" class="hover">Hovered</button></div>
-  <pre>a code block</pre>
+  <h3>Heading</h3>
+  <p>Text, a <a href="#">link</a>, a <a href="#" class="visited">visited link</a> and <code>code</code>.</p>
+  <div class="row"><input placeholder="Placeholder"><button type="button">Button</button><button type="button" class="hover">Hover</button></div>
+  <pre>code block</pre>
 </template>
 
 <form id="form" autocomplete="off">
   <section>
-    <h2>Font</h2>
     <label class="field">
-      <span>Font name</span>
-      <input id="font" placeholder="Keep each site's fonts">
-      <span class="hint">Any font installed on your computer, like Maple Mono NF. Leave it empty to keep each site's own fonts.</span>
+      <h2>Font</h2>
+      <input id="font" placeholder="Site default">
     </label>
   </section>
   <section>
@@ -101,9 +98,8 @@
   </section>
   <section>
     <h2>Colors</h2>
-    <p class="hint">Dark is used when your system is in dark mode, light when it is in light mode.</p>
     <div class="colors" id="colors">
-      <span class="head">Used for</span><span class="head">Dark</span><span class="head">Light</span>
+      <span></span><span class="head">Dark</span><span class="head">Light</span>
     </div>
   </section>
 </form>

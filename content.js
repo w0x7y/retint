@@ -97,7 +97,8 @@ if (typeof document !== "undefined") {
       }
     }
     // runs before the next paint, so new elements never show their original colors
-    mark([...todo].filter((el) => el.isConnected));
+    // html and body always get the page color from retint.css
+    mark([...todo].filter((el) => el.isConnected && el !== document.body && el !== document.documentElement));
   }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
 
   // stylesheets that arrive after their elements change backgrounds without a DOM mutation

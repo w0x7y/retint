@@ -1,9 +1,8 @@
 const COLOR_LABELS = {
-  background: "Page background", surface: "Buttons, inputs and code", selection: "Hover and selection",
-  border: "Borders", text: "Text", heading: "Headings", muted: "Placeholder and secondary text",
-  link: "Links", visited: "Visited links",
+  background: "Background", surface: "Buttons and inputs", selection: "Hover", border: "Borders",
+  text: "Text", heading: "Headings", muted: "Muted text", link: "Links", visited: "Visited links",
 };
-const RADIUS_LABELS = { controls: "Buttons and inputs", panels: "Menus, dialogs and code blocks", code: "Inline code" };
+const RADIUS_LABELS = { controls: "Buttons", panels: "Menus", code: "Code" };
 
 const $ = (sel) => document.querySelector(sel);
 const statusEl = $("#status");
@@ -75,7 +74,7 @@ async function save(raw, message) {
 $("#form").addEventListener("input", () => {
   try { render(validateConfig(readForm())); } catch { /* shown on change */ }
 });
-$("#form").addEventListener("change", () => save(readForm(), "Saved. Reload a tab to see it there."));
+$("#form").addEventListener("change", () => save(readForm(), "Saved"));
 $("#form").addEventListener("submit", (e) => e.preventDefault());
 
 $("#import").addEventListener("click", () => $("#file").click());
@@ -84,8 +83,8 @@ $("#file").addEventListener("change", async () => {
   $("#file").value = "";
   if (!file) return;
   let raw;
-  try { raw = JSON.parse(await file.text()); } catch { return say(`${file.name} isn't valid JSON.`, true); }
-  save(raw, `Imported ${file.name}.`);
+  try { raw = JSON.parse(await file.text()); } catch { return say(`${file.name} isn't valid JSON`, true); }
+  save(raw, `Imported ${file.name}`);
 });
 
 $("#export").addEventListener("click", () => {
@@ -93,12 +92,12 @@ $("#export").addEventListener("click", () => {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "retint-config.json" });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  say("Exported retint-config.json.");
+  say("Exported");
 });
 
 $("#reset").addEventListener("click", () => {
-  if (confirm("Replace your colors, font and corners with the defaults? Export first if you want to keep them.")) {
-    save(DEFAULTS, "Reset to the defaults.");
+  if (confirm("Reset to the defaults?")) {
+    save(DEFAULTS, "Reset");
   }
 });
 
