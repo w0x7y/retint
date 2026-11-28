@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retint</title>
+<style id="live"></style>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 280px; padding: 14px;
+    background: var(--rt-background); color: var(--rt-text);
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 12px;
+  }
+  h1 { font-size: 16px; margin: 0; color: var(--rt-heading); }
+  .pill {
+    font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    background: var(--rt-surface); border: 1px solid var(--rt-border);
+    color: var(--rt-muted);
+  }
+  .pill.on { color: var(--rt-heading); border-color: var(--rt-link); }
+  .hint {
+    margin: 0 0 12px; padding: 10px 12px; font-size: 13px; color: var(--rt-muted);
+    background: var(--rt-surface); border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-panels);
+  }
+  .rows {
+    display: grid; gap: 1px; background: var(--rt-border);
+    border: 1px solid var(--rt-border); border-radius: var(--rt-radius-panels);
+    overflow: hidden; margin-bottom: 12px;
+  }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 12px; background: var(--rt-surface); cursor: pointer;
+  }
+  .row:hover { background: var(--rt-selection); }
+  .row.disabled { opacity: 0.55; cursor: default; }
+  .row.disabled:hover { background: var(--rt-surface); }
+  .label { min-width: 0; display: grid; gap: 1px; }
+  .title { color: var(--rt-heading); font-weight: 500; }
+  .sub {
+    font-size: 12px; color: var(--rt-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .switch {
+    appearance: none; flex: none; position: relative; margin: 0;
+    width: 36px; height: 20px; border-radius: 999px;
+    background: var(--rt-background); border: 1px solid var(--rt-border);
+    cursor: inherit;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--rt-muted); transition: transform 140ms ease, background-color 140ms ease;
+  }
+  .switch:checked { background: var(--rt-link); border-color: var(--rt-link); }
+  .switch:checked::after { transform: translateX(16px); background: var(--rt-background); }
+  button {
+    width: 100%; font: inherit; color: var(--rt-heading);
+    background: var(--rt-surface); border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-controls); padding: 8px 12px; cursor: pointer;
+  }
+  button:hover { background: var(--rt-selection); }
+  button.primary { border-color: var(--rt-link); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--rt-link); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .switch::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Retint</h1>
+  <span class="pill" id="pill">Off</span>
+</header>
+
+<p class="hint" id="hint" hidden>Retint is disabled. Open settings to build your theme or import Rime.</p>
+
+<div class="rows">
+  <label class="row" id="site-row">
+    <span class="label">
+      <span class="title">This site</span>
+      <span class="sub" id="site-host">Not available on this page</span>
+    </span>
+    <input type="checkbox" role="switch" class="switch" id="site">
+  </label>
+  <label class="row" id="global-row">
+    <span class="label">
+      <span class="title">Enable globally</span>
+      <span class="sub" id="global-sub">Off everywhere</span>
+    </span>
+    <input type="checkbox" role="switch" class="switch" id="global">
+  </label>
+</div>
+
+<button type="button" id="settings">Open settings</button>
+
+<script src="theme.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

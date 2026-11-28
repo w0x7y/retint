@@ -109,6 +109,21 @@ $("#reset").addEventListener("click", () => {
   }
 });
 
-chrome.storage.local.get("config").then(({ config }) => {
+$("#enable").addEventListener("click", async () => {
+  const res = await chrome.runtime.sendMessage({ type: "setEnabled", enabled: true });
+  if (res?.enabled) {
+    $("#off-banner").hidden = true;
+    say("Retint is on. Reload open tabs to apply your theme.");
+  }
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.enabled) {
+    $("#off-banner").hidden = Boolean(changes.enabled.newValue);
+  }
+});
+
+chrome.storage.local.get(["config", "enabled"]).then(({ config, enabled = false }) => {
   try { fillForm(validateConfig(config ?? {})); } catch { fillForm(validateConfig({})); }
+  $("#off-banner").hidden = Boolean(enabled);
 });

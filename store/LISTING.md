@@ -18,7 +18,8 @@ Used for both stores. Edge needs at least 250 characters.
 
 > Retint recolors every website with your own palette. Pick background, text and link colors for dark mode and for light mode, and Retint switches between them with your system's appearance. You can also set one font for every site and round the corners of buttons, menus and code blocks.
 >
-> - Turn it off for any site with one click on the toolbar button.
+> - Click the toolbar icon to turn Retint on or off globally, disable it for the current site, or open Settings.
+> - Starts disabled on install so sites stay untouched until you configure a theme or import one.
 > - Settings preview both modes as you edit and reach open tabs right away.
 > - Themes are JSON files you can import, export and share.
 > - Images, video and brand colors keep their look; only backgrounds, text and borders change.
@@ -40,7 +41,7 @@ recolor, theme, dark mode, custom colors, font, customization, website colors
 
 > Retint needs access to all sites because it restyles whatever page the user visits. It makes no network requests and collects no data; settings stay in extension storage. Nothing is minified or bundled.
 >
-> To test: open any site and it takes the default palette. Click the toolbar button to turn Retint off for that site; click again to turn it back on. Open the extension's options to change colors, or click Import and pick presets/rime.json from the source repository.
+> To test: Retint starts disabled on install. Click the toolbar icon and open Settings to customize colors or click Import and pick presets/rime.json from the source repository. Turn Retint on from the popup or Settings, then reload a site to see the theme applied. Use the popup to turn Retint off for that site or globally.
 
 ## Permission reasons
 

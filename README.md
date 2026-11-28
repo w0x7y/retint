@@ -11,23 +11,55 @@ An extension that lets you recolor every website and change its properties. It w
 
 ## Install
 
-Retint isn't on the browser stores yet. Until it is, download `retint-<version>.zip` from the [releases](../../releases) or build it yourself (see [Develop](#develop)).
+Retint isn't on the browser stores yet. Download the latest `retint-<version>.zip` (or `.xpi` for Firefox) from [Releases](../../releases), or build it from source (see [Develop](#develop)).
 
-**Chromium browsers:** unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+### Chromium browsers (Chrome, Edge, Brave, Vivaldi)
 
-**Firefox:** an unsigned build only installs where `xpinstall.signatures.required` can be set to `false` in `about:config` (Firefox Developer Edition, Nightly, LibreWolf). Then open `about:addons`, click the gear menu, choose **Install Add-on From File** and pick the zip.
+1. Unzip `retint-<version>.zip` into a permanent folder. Keep that folder on disk, because the browser reads the extension from it.
+2. Open the extensions page (`chrome://extensions`, `edge://extensions`, `brave://extensions`, or `vivaldi://extensions`).
+3. Turn on **Developer mode** in the corner of the page.
+4. Click **Load unpacked** and select the unzipped folder that contains `manifest.json`.
+5. Pin Retint to your toolbar so you can open its popup and settings easily.
+
+### Firefox and Firefox forks
+
+Standard release Firefox from Mozilla ignores the unsigned add-on setting, so permanent installation requires Firefox Developer Edition, Firefox Nightly, an unbranded or distro build (such as Gentoo's), or a fork like LibreWolf, Floorp, or Waterfox. If you're on standard Firefox and only want to test it, skip to [Temporary install](#temporary-install-standard-firefox).
+
+1. Disable add-on signature enforcement:
+   - Open `about:config` in the address bar and accept the warning.
+   - Search for `xpinstall.signatures.required` and toggle it to `false`.
+2. **If `about:config` shows `false` but the browser still rejects the add-on** (this happens on macOS and on Linux, including Gentoo), set the preference manually in `user.js`:
+   1. Open `about:profiles` (or `about:support`) and find the **Root Directory** (or **Profile Directory**) for your active profile.
+   2. Open or create a file named `user.js` inside that profile directory.
+   3. Add this line and save:
+      ```js
+      user_pref("xpinstall.signatures.required", false);
+      ```
+   4. Quit the browser completely and reopen it so it loads `user.js`.
+3. Install the extension:
+   - Open `about:addons`.
+   - Click the gear icon, choose **Install Add-on From File...**, and select the downloaded `.xpi` or `.zip` file.
+   - Confirm the permissions prompt.
+
+### Temporary install (standard Firefox)
+
+1. Unzip `retint-<version>.zip` (or clone this repository).
+2. Open `about:debugging`, click **This Firefox**, then click **Load Temporary Add-on...**.
+3. Select `manifest.json`. The extension stays loaded until you close Firefox.
 
 ## Use it
 
-- **Toolbar button:** turns Retint off or back on for the current site and reloads the tab. An "off" badge shows when it's off.
-- **Settings:** a font, corner sizes, and nine colors each for dark and light mode, with a live preview of both. Open them from the extension's **Options** (Chromium: right-click the toolbar button) or **Preferences** (Firefox: `about:addons` → Retint). Changes save right away and reach open tabs without a reload.
-- **Import and Export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF, and the Rime repo has [a config for every Rime variant](https://github.com/w0x7y/rime/tree/main/general/retint).
+Retint starts **disabled** after install so it won't recolor every website before you've configured a theme.
+
+- **Toolbar popup:** click the Retint icon in the toolbar to disable or enable Retint for the current site, turn it off or on globally, or open **Settings**. An "off" badge appears on the icon when Retint is disabled globally or for the current site.
+- **Settings:** opens with a quick walkthrough at the top for building your own theme, plus how to import the ready-made Rime preset. Pick a font, corner sizes, and nine colors each for dark and light mode, with live previews of both. Changes save right away and reach open tabs without a reload once Retint is enabled.
+- **Import and export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF, and the Rime repo has [a config for every Rime variant](https://github.com/w0x7y/rime/tree/main/general/retint). Download any Rime JSON file and click **Import** in Settings to load it.
 
 ## How it works
 
 A small script marks the elements that paint their own background, and the stylesheet gives those your page or surface color. Transparent layers stay transparent, so the overlays sites put on thumbnails, avatars and video don't cover them. Saturated brand colors, such as buttons and badges, keep their color. Gray fade gradients (the "show more" fades and the shadows at the edges of scrolling rows) are removed, because they fade into the site's original background. Text, links and borders take your colors everywhere; images, video, canvas and SVG keep their own.
 
-It's a heuristic, so some sites will still look wrong. Turn Retint off for those with the toolbar button.
+It's a heuristic, so some sites will still look wrong. Turn Retint off for those from the toolbar popup.
 
 ## Config format
 
@@ -52,15 +84,13 @@ Every key is optional. On import, a key the file leaves out keeps its current va
 ## Develop
 
 ```sh
-node test.mjs      # config, site toggle and background detection
+node test.mjs      # config, toggles and background detection
 npx web-ext run    # try it in a fresh Firefox profile
 npx web-ext lint   # the checks addons.mozilla.org runs
 npx web-ext build --ignore-files test.mjs presets screenshots store README.md LICENSE .gitignore
 ```
 
 The same zip works in both browsers. The linter's one warning, that `background.service_worker` is unsupported, is expected: Chromium runs the service worker and Firefox runs `background.scripts`.
-
-To load it without installing: in Firefox open `about:debugging` → This Firefox → **Load Temporary Add-on** and pick `manifest.json`; in Chromium use **Load unpacked** on the repository folder.
 
 ## License
 
