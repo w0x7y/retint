@@ -1,18 +1,16 @@
 // Registers the theme on every page when enabled, except hosts in storage.local "off".
 // Starts disabled on a fresh install; popup.js and options.js toggle it via messages.
 // Runs as a Chromium service worker and a Firefox event page.
+if (typeof hostOf === "undefined" && typeof importScripts === "function") importScripts("theme.js");
 const ID = "retint";
 
-const hostOf = (url) => {
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.hostname : "";
-  } catch { return ""; }
-};
+const isIp = (h) => /^(\d+\.){3}\d+$/.test(h) || h.startsWith("[");
+const excludePattern = (h) => (isIp(h) ? `*://${h}/*` : `*://*.${h}/*`);
+const normalizeOff = (off) => [...new Set((Array.isArray(off) ? off : []).map(normalizeHost).filter(Boolean))];
 
 const getState = async () => {
   const { enabled = false, off = [] } = await chrome.storage.local.get(["enabled", "off"]);
-  return { enabled: Boolean(enabled), off };
+  return { enabled: Boolean(enabled), off: normalizeOff(off) };
 };
 
 async function doRegister() {
@@ -23,7 +21,7 @@ async function doRegister() {
     id: ID,
     matches: ["<all_urls>"],
     // Firefox rejects an empty excludeMatches
-    ...(off.length && { excludeMatches: off.map((h) => `*://${h}/*`) }),
+    ...(off.length && { excludeMatches: off.map(excludePattern) }),
     css: ["retint.css"],
     js: ["theme.js", "content.js"],
     allFrames: true,
@@ -38,7 +36,7 @@ const register = () => (queue = queue.then(doRegister, doRegister));
 function showState(tab, enabled, off) {
   if (tab.id == null) return;
   const host = hostOf(tab.url);
-  const siteOff = Boolean(host && off.includes(host));
+  const siteOff = Boolean(matchingOffHost(host, off));
   const isOff = !enabled || siteOff;
   chrome.action.setBadgeText({ tabId: tab.id, text: isOff ? "off" : "" });
   const title = !enabled ? "Retint: off" : `Retint: ${siteOff ? "off" : "on"} for this site`;
@@ -51,6 +49,7 @@ async function refreshBadges() {
   chrome.action.setTitle({ title: enabled ? "Retint" : "Retint: off" });
   const tabs = await chrome.tabs.query({});
   for (const tab of tabs) showState(tab, enabled, off);
+  return tabs;
 }
 
 // Registrations outlive the worker, so only register on install, on a
@@ -80,14 +79,31 @@ async function handleMessage(msg) {
     return getState();
   }
   if (msg?.type === "toggleSite") {
-    const host = typeof msg.host === "string" ? msg.host.trim() : "";
+    const host = normalizeHost(msg.host);
     if (!host) return getState();
     const { off } = await getState();
-    const next = off.includes(host) ? off.filter((h) => h !== host) : [...off, host];
+    const removing = off.filter((h) => hostMatches(host, h));
+    if (msg.removeOnly && !removing.length) return getState();
+    const next = removing.length
+      ? off.filter((h) => !hostMatches(host, h))
+      : [...off.filter((h) => !hostMatches(h, host)), host];
     await chrome.storage.local.set({ off: next });
     await register();
-    await refreshBadges();
-    if (msg.reloadTabId != null) chrome.tabs.reload(msg.reloadTabId);
+    const tabs = await refreshBadges();
+    if (msg.reloadTabId != null || msg.reloadSite) {
+      const scopes = removing.length ? removing : [host];
+      const reloaded = new Set();
+      for (const tab of tabs) {
+        if (tab.id == null) continue;
+        if (tab.id === msg.reloadTabId || scopes.some((s) => hostMatches(hostOf(tab.url), s))) {
+          reloaded.add(tab.id);
+          Promise.resolve(chrome.tabs.reload(tab.id)).catch(() => {});
+        }
+      }
+      if (msg.reloadTabId != null && !reloaded.has(msg.reloadTabId)) {
+        Promise.resolve(chrome.tabs.reload(msg.reloadTabId)).catch(() => {});
+      }
+    }
     return getState();
   }
   return null;

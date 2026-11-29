@@ -117,13 +117,36 @@ $("#enable").addEventListener("click", async () => {
   }
 });
 
+function renderOff(raw) {
+  const sites = [...new Set((Array.isArray(raw) ? raw : []).map(normalizeHost).filter(Boolean))].sort();
+  const list = $("#off-list");
+  list.replaceChildren(...sites.map((site) => {
+    const btn = el("button", { type: "button", textContent: "Remove", ariaLabel: `Remove ${site}` });
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const res = await chrome.runtime.sendMessage({ type: "toggleSite", host: site, removeOnly: true, reloadSite: true });
+      if (res?.error) {
+        btn.disabled = false;
+        say(res.error, true);
+      } else if (res) {
+        renderOff(res.off);
+        say(`Removed ${site}`);
+      }
+    });
+    return el("li", {}, el("code", { textContent: site }), btn);
+  }));
+  list.hidden = sites.length === 0;
+  $("#off-empty").hidden = sites.length > 0;
+}
+
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.enabled) {
-    $("#off-banner").hidden = Boolean(changes.enabled.newValue);
-  }
+  if (area !== "local") return;
+  if (changes.enabled) $("#off-banner").hidden = Boolean(changes.enabled.newValue);
+  if (changes.off) renderOff(changes.off.newValue);
 });
 
-chrome.storage.local.get(["config", "enabled"]).then(({ config, enabled = false }) => {
+chrome.storage.local.get(["config", "enabled", "off"]).then(({ config, enabled = false, off = [] }) => {
   try { fillForm(validateConfig(config ?? {})); } catch { fillForm(validateConfig({})); }
   $("#off-banner").hidden = Boolean(enabled);
+  renderOff(off);
 });

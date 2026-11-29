@@ -51,8 +51,8 @@ Standard release Firefox from Mozilla ignores the unsigned add-on setting, so pe
 
 Retint starts **disabled** after install so it won't recolor every website before you've configured a theme.
 
-- **Toolbar popup:** click the Retint icon in the toolbar to disable or enable Retint for the current site, turn it off or on globally, or open **Settings**. An "off" badge appears on the icon when Retint is disabled globally or for the current site.
-- **Settings:** opens with a quick walkthrough at the top for building your own theme, plus how to import the ready-made Rime preset. Pick a font, corner sizes, and nine colors each for dark and light mode, with live previews of both. Changes save right away and reach open tabs without a reload once Retint is enabled.
+- **Toolbar popup:** click the Retint icon in the toolbar to disable or enable Retint for the current site (every page and subdomain on that site, reloading all open tabs for it), turn it off or on globally, or open **Settings**. An "off" badge appears on the icon when Retint is disabled globally or for the current site.
+- **Settings:** opens with a quick walkthrough at the top for building your own theme, plus how to import the ready-made Rime preset. Pick a font, corner sizes, and nine colors each for dark and light mode, with live previews of both, and view or remove excluded sites at the bottom. Changes save right away and reach open tabs without a reload once Retint is enabled.
 - **Import and export:** a theme is a JSON file you can share or keep in your dotfiles. [`presets/rime.json`](presets/rime.json) is the [Rime](https://w0x7y.dev/rime/) colorscheme with Maple Mono NF, and the Rime repo has [a config for every Rime variant](https://github.com/w0x7y/rime/tree/main/general/retint). Download any Rime JSON file and click **Import** in Settings to load it.
 
 ## How it works

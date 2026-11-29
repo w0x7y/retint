@@ -12,6 +12,9 @@ const badges = { global: "", tabs: new Map() };
 const tabs = [
   { id: 1, url: "https://www.youtube.com/watch?v=x" },
   { id: 2, url: "about:blank" },
+  { id: 3, url: "https://github.com/" },
+  { id: 4, url: "https://github.com/w0x7y/retint" },
+  { id: 5, url: "https://docs.github.com/en/get-started" },
 ];
 const on = {};
 const event = (name) => ({ addListener: (f) => (on[name] = f) });
@@ -60,8 +63,8 @@ const ctx = vm.createContext({
   },
 });
 vm.runInContext(read("theme.js") + read("background.js"), ctx);
-const { validateConfig, configCss, DEFAULTS, hostOf } = vm.runInContext(
-  "({ validateConfig, configCss, DEFAULTS, hostOf })",
+const { validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, hostMatches, matchingOffHost } = vm.runInContext(
+  "({ validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, hostMatches, matchingOffHost })",
   ctx,
 );
 const send = (msg) => new Promise((resolve) => {
@@ -80,11 +83,21 @@ assert.throws(() => validateConfig({ dark: { link: "red; }" } }), /dark\.link/);
 assert.throws(() => validateConfig({ radius: { panels: 99 } }), /radius\.panels/);
 assert.throws(() => validateConfig(null), /JSON object/);
 
-// hostOf: only http/https tabs get a host
-assert.equal(hostOf("https://www.youtube.com/watch?v=x"), "www.youtube.com");
+// hostOf & matching: only http/https tabs get a normalized host
+assert.equal(hostOf("https://www.youtube.com/watch?v=x"), "youtube.com");
+assert.equal(hostOf("https://github.com/w0x7y/retint"), "github.com");
+assert.equal(hostOf("https://docs.github.com/en"), "docs.github.com");
+assert.equal(hostOf("https://www.com/"), "www.com");
+assert.equal(hostOf("http://localhost:3000/app"), "localhost");
+assert.equal(hostOf("http://127.0.0.1:8080/"), "127.0.0.1");
 assert.equal(hostOf("chrome://extensions"), "");
 assert.equal(hostOf("moz-extension://abc/options.html"), "");
 assert.equal(hostOf("about:blank"), "");
+assert.equal(normalizeHost("  GitHub.COM. "), "github.com");
+assert.equal(normalizeHost("bad/host"), "");
+assert.equal(hostMatches("docs.github.com", "github.com"), true);
+assert.equal(hostMatches("notgithub.com", "github.com"), false);
+assert.equal(matchingOffHost("m.youtube.com", ["www.youtube.com"]), "youtube.com");
 
 // Fresh install starts disabled globally with no script registered
 await on.installed({ reason: "install" });
@@ -103,25 +116,58 @@ assert.equal(badges.global, "");
 assert.equal(badges.tabs.get(1), "");
 await on.startup(); // already registered: must not register twice
 
-// Site toggle drives excludeMatches and per-tab badge
-state = await send({ type: "toggleSite", host: "www.youtube.com", reloadTabId: 1 });
-assert.deepEqual([...state.off], ["www.youtube.com"]);
-assert.deepEqual([...live.get("retint").excludeMatches], ["*://www.youtube.com/*"]);
-assert.equal(badges.tabs.get(1), "off");
+// Site toggle drives wildcard excludeMatches, updates badges and reloads all tabs on that site
+reloads.length = 0;
+state = await send({ type: "toggleSite", host: "github.com", reloadTabId: 3 });
+assert.deepEqual([...state.off], ["github.com"]);
+assert.deepEqual([...live.get("retint").excludeMatches], ["*://*.github.com/*"]);
+assert.equal(badges.tabs.get(1), "");
+assert.equal(badges.tabs.get(3), "off");
+assert.equal(badges.tabs.get(4), "off");
+assert.equal(badges.tabs.get(5), "off");
+assert.deepEqual([...reloads], [3, 4, 5]);
 
-state = await send({ type: "toggleSite", host: "www.youtube.com", reloadTabId: 1 });
+// Turning back on from a subdomain removes the parent entry and reloads all matching tabs
+reloads.length = 0;
+state = await send({ type: "toggleSite", host: "docs.github.com", reloadTabId: 5 });
 assert.deepEqual([...state.off], []);
 assert.equal(live.get("retint").excludeMatches, undefined);
-assert.equal(badges.tabs.get(1), "");
+assert.equal(badges.tabs.get(3), "");
+assert.equal(badges.tabs.get(4), "");
+assert.equal(badges.tabs.get(5), "");
+assert.deepEqual([...reloads], [3, 4, 5]);
+
+// Turning off a parent domain subsumes narrower subdomain entries; IPs avoid invalid *. wildcards
+await send({ type: "toggleSite", host: "docs.github.com" });
+state = await send({ type: "toggleSite", host: "github.com" });
+assert.deepEqual([...state.off], ["github.com"]);
+state = await send({ type: "toggleSite", host: "127.0.0.1" });
+assert.deepEqual([...live.get("retint").excludeMatches], ["*://*.github.com/*", "*://127.0.0.1/*"]);
+// Removing from Settings (removeOnly + reloadSite) reloads matching tabs and is idempotent
+reloads.length = 0;
+state = await send({ type: "toggleSite", host: "github.com", removeOnly: true, reloadSite: true });
+assert.deepEqual([...state.off], ["127.0.0.1"]);
+assert.deepEqual([...reloads], [3, 4, 5]);
+state = await send({ type: "toggleSite", host: "github.com", removeOnly: true, reloadSite: true });
+assert.deepEqual([...state.off], ["127.0.0.1"]);
+assert.deepEqual([...reloads], [3, 4, 5]);
+await send({ type: "toggleSite", host: "127.0.0.1" });
+
+// Legacy www.* entries normalize cleanly and match the whole site
+reloads.length = 0;
+state = await send({ type: "toggleSite", host: "www.youtube.com", reloadTabId: 1 });
+assert.deepEqual([...state.off], ["youtube.com"]);
+assert.deepEqual([...live.get("retint").excludeMatches], ["*://*.youtube.com/*"]);
+assert.equal(badges.tabs.get(1), "off");
+assert.deepEqual([...reloads], [1]);
 
 // Global disable unregisters the script and sets the off badge without losing off-sites
-await send({ type: "toggleSite", host: "www.youtube.com" });
 state = await send({ type: "setEnabled", enabled: false, reloadTabId: 1 });
 assert.equal(state.enabled, false);
-assert.deepEqual([...state.off], ["www.youtube.com"]);
+assert.deepEqual([...state.off], ["youtube.com"]);
 assert.equal(live.has("retint"), false);
 assert.equal(badges.global, "off");
-assert.deepEqual([...reloads], [1, 1, 1, 1]);
+assert.deepEqual([...reloads], [1, 1]);
 
 // Browser start restores registration when enabled
 await send({ type: "setEnabled", enabled: true });

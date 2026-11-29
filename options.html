@@ -77,6 +77,20 @@
   .swatch input { width: 40px; height: 30px; padding: 0; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-controls); background: none; cursor: pointer; }
   .swatch output { font-family: ui-monospace, monospace; font-size: 13px; color: var(--rt-muted); min-width: 7ch; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sites-empty { margin: 0; color: var(--rt-muted); max-width: 60ch; }
+  .sites {
+    list-style: none; margin: 0; padding: 0; max-width: 560px;
+    display: grid; gap: 1px; background: var(--rt-border);
+    border: 1px solid var(--rt-border); border-radius: var(--rt-radius-panels); overflow: hidden;
+  }
+  .sites[hidden], .sites-empty[hidden] { display: none; }
+  .sites li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 12px; background: var(--rt-surface);
+  }
+  .sites code { font-family: ui-monospace, monospace; font-size: 14px; overflow-wrap: anywhere; }
+  .sites button { background: var(--rt-background); flex: none; }
+  .sites button:hover { background: var(--rt-selection); }
 </style>
 </head>
 <body>
@@ -139,6 +153,12 @@
     </div>
   </section>
 </form>
+
+<section id="excluded">
+  <h2>Excluded sites</h2>
+  <p class="sites-empty" id="off-empty">No excluded sites yet. Turn Retint off for a site from the toolbar popup.</p>
+  <ul class="sites" id="off-list" hidden></ul>
+</section>
 <script src="theme.js"></script>
 <script src="options.js"></script>
 </body>

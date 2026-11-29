@@ -1,5 +1,5 @@
-// Theme config: defaults, validation and the CSS it turns into.
-// Loaded by background.js, options.html and test.mjs.
+// Theme config and site matching: defaults, validation, CSS generation and host rules.
+// Loaded by background.js, popup.html, options.html, content.js and test.mjs.
 
 const COLOR_KEYS = ["background", "surface", "selection", "border", "text", "heading", "muted", "link", "visited"];
 const RADIUS_KEYS = ["controls", "panels", "code"];
@@ -57,4 +57,33 @@ function configCss(c) {
       + `{ font-family: "${c.font}", monospace, sans-serif !important; }\n`;
   }
   return css;
+}
+
+// Strip leading "www." when at least two labels remain, so www.youtube.com -> youtube.com.
+function normalizeHost(host) {
+  const h = typeof host === "string" ? host.trim().toLowerCase().replace(/\.+$/, "") : "";
+  if (!h || /[\s/*]/.test(h)) return "";
+  return h.replace(/^www\.(?=[^.]+\.)/, "");
+}
+
+function hostOf(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:" ? normalizeHost(u.hostname) : "";
+  } catch { return ""; }
+}
+
+// True when host is the same site as entry or a subdomain of it.
+function hostMatches(host, entry) {
+  return Boolean(host && entry) && (host === entry || host.endsWith(`.${entry}`));
+}
+
+function matchingOffHost(host, off) {
+  const target = normalizeHost(host);
+  if (!target || !Array.isArray(off)) return "";
+  for (const raw of off) {
+    const entry = normalizeHost(raw);
+    if (hostMatches(target, entry)) return entry;
+  }
+  return "";
 }

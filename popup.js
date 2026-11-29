@@ -1,17 +1,11 @@
 const $ = (sel) => document.querySelector(sel);
 
-const hostOf = (url) => {
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.hostname : "";
-  } catch { return ""; }
-};
-
 let activeTab = null;
 let host = "";
 
 function render({ enabled, off }) {
-  const siteOff = Boolean(host && off.includes(host));
+  const matched = matchingOffHost(host, off);
+  const siteOff = Boolean(matched);
   const pill = $("#pill");
   if (!enabled) {
     pill.textContent = "Off";
@@ -34,7 +28,7 @@ function render({ enabled, off }) {
   $("#site").disabled = !canToggleSite;
   $("#site").checked = Boolean(canToggleSite && !siteOff);
   $("#site-row").classList.toggle("disabled", !canToggleSite);
-  $("#site-host").textContent = host || "Not available on this page";
+  $("#site-host").textContent = matched || host || "Not available on this page";
 }
 
 function setBusy(busy) {

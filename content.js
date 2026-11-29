@@ -123,4 +123,10 @@ if (typeof document !== "undefined") {
   }, true);
   document.addEventListener("DOMContentLoaded", markAll);
   window.addEventListener("load", markAll);
+  // Reload a bfcache-restored page if Retint was turned off while it was cached
+  window.addEventListener("pageshow", async (e) => {
+    if (!e.persisted) return;
+    const { enabled = false, off = [] } = await chrome.storage.local.get(["enabled", "off"]);
+    if (!enabled || matchingOffHost(location.hostname, off)) location.reload();
+  });
 }
