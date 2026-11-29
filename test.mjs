@@ -63,8 +63,8 @@ const ctx = vm.createContext({
   },
 });
 vm.runInContext(read("theme.js") + read("background.js"), ctx);
-const { validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, hostMatches, matchingOffHost } = vm.runInContext(
-  "({ validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, hostMatches, matchingOffHost })",
+const { validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, parseSiteInput, hostMatches, matchingOffHost } = vm.runInContext(
+  "({ validateConfig, configCss, DEFAULTS, hostOf, normalizeHost, parseSiteInput, hostMatches, matchingOffHost })",
   ctx,
 );
 const send = (msg) => new Promise((resolve) => {
@@ -95,6 +95,13 @@ assert.equal(hostOf("moz-extension://abc/options.html"), "");
 assert.equal(hostOf("about:blank"), "");
 assert.equal(normalizeHost("  GitHub.COM. "), "github.com");
 assert.equal(normalizeHost("bad/host"), "");
+assert.equal(normalizeHost(".github.com"), "");
+assert.equal(parseSiteInput("github.com"), "github.com");
+assert.equal(parseSiteInput("https://www.youtube.com/watch?v=x"), "youtube.com");
+assert.equal(parseSiteInput("*.github.com/*"), "github.com");
+assert.equal(parseSiteInput("127.0.0.1:8080"), "127.0.0.1");
+assert.equal(parseSiteInput("chrome://extensions"), "");
+assert.equal(parseSiteInput("not a domain"), "");
 assert.equal(hostMatches("docs.github.com", "github.com"), true);
 assert.equal(hostMatches("notgithub.com", "github.com"), false);
 assert.equal(matchingOffHost("m.youtube.com", ["www.youtube.com"]), "youtube.com");
@@ -151,6 +158,15 @@ assert.deepEqual([...reloads], [3, 4, 5]);
 state = await send({ type: "toggleSite", host: "github.com", removeOnly: true, reloadSite: true });
 assert.deepEqual([...state.off], ["127.0.0.1"]);
 assert.deepEqual([...reloads], [3, 4, 5]);
+// Adding from Settings (addOnly + reloadSite) reloads matching tabs and is idempotent
+reloads.length = 0;
+state = await send({ type: "toggleSite", host: "github.com", addOnly: true, reloadSite: true });
+assert.deepEqual([...state.off], ["127.0.0.1", "github.com"]);
+assert.deepEqual([...reloads], [3, 4, 5]);
+state = await send({ type: "toggleSite", host: "docs.github.com", addOnly: true, reloadSite: true });
+assert.deepEqual([...state.off], ["127.0.0.1", "github.com"]);
+assert.deepEqual([...reloads], [3, 4, 5]);
+await send({ type: "toggleSite", host: "github.com" });
 await send({ type: "toggleSite", host: "127.0.0.1" });
 
 // Legacy www.* entries normalize cleanly and match the whole site

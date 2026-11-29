@@ -84,6 +84,7 @@ async function handleMessage(msg) {
     const { off } = await getState();
     const removing = off.filter((h) => hostMatches(host, h));
     if (msg.removeOnly && !removing.length) return getState();
+    if (msg.addOnly && removing.length) return getState();
     const next = removing.length
       ? off.filter((h) => !hostMatches(host, h))
       : [...off.filter((h) => !hostMatches(h, host)), host];

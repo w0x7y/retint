@@ -117,8 +117,11 @@ $("#enable").addEventListener("click", async () => {
   }
 });
 
+let currentOff = [];
+
 function renderOff(raw) {
   const sites = [...new Set((Array.isArray(raw) ? raw : []).map(normalizeHost).filter(Boolean))].sort();
+  currentOff = sites;
   const list = $("#off-list");
   list.replaceChildren(...sites.map((site) => {
     const btn = el("button", { type: "button", textContent: "Remove", ariaLabel: `Remove ${site}` });
@@ -138,6 +141,23 @@ function renderOff(raw) {
   list.hidden = sites.length === 0;
   $("#off-empty").hidden = sites.length > 0;
 }
+
+$("#add-site").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("#site-input");
+  const host = parseSiteInput(input.value);
+  if (!host) return say("Enter a domain like github.com.", true);
+  const existing = matchingOffHost(host, currentOff);
+  if (existing) {
+    input.value = "";
+    return say(`${existing} is already excluded`);
+  }
+  const res = await chrome.runtime.sendMessage({ type: "toggleSite", host, addOnly: true, reloadSite: true });
+  if (res?.error) return say(res.error, true);
+  input.value = "";
+  if (res) renderOff(res.off);
+  say(`Excluded ${host}`);
+});
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;

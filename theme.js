@@ -62,7 +62,7 @@ function configCss(c) {
 // Strip leading "www." when at least two labels remain, so www.youtube.com -> youtube.com.
 function normalizeHost(host) {
   const h = typeof host === "string" ? host.trim().toLowerCase().replace(/\.+$/, "") : "";
-  if (!h || /[\s/*]/.test(h)) return "";
+  if (!h || /[\s/*]/.test(h) || h.startsWith(".") || h.includes("..")) return "";
   return h.replace(/^www\.(?=[^.]+\.)/, "");
 }
 
@@ -71,6 +71,13 @@ function hostOf(url) {
     const u = new URL(url);
     return u.protocol === "http:" || u.protocol === "https:" ? normalizeHost(u.hostname) : "";
   } catch { return ""; }
+}
+
+// Accepts a domain ("github.com", "*.github.com") or URL ("https://github.com/foo").
+function parseSiteInput(input) {
+  const s = typeof input === "string" ? input.trim().replace(/^\*\./, "") : "";
+  if (!s) return "";
+  return hostOf(s.includes("://") ? s : `https://${s}`);
 }
 
 // True when host is the same site as entry or a subdomain of it.
